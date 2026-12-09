@@ -466,6 +466,11 @@ internal static class Program
                         "Could not save the backfill notification: " + AppBootstrap.RedactSensitiveText(exception.Message));
                 }
             }
+            // Report completion first; telemetry cannot delay or change its outcome.
+            try {
+                using var healthTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+                PortalSyncService.RunClientHealthAsync(healthTimeout.Token).GetAwaiter().GetResult();
+            } catch { }
         }
     }
 

@@ -1,13 +1,7 @@
 {
-  "Version": "1.0.188",
+  "Version": "1.0.189",
   "Features": [
-    {
-      "Description": "Z-report sync and background backfill can read report viewers whose address does not include a batch number. The report's actual batch, date and store are still checked before importing.",
-      "Title": "Z-report viewer compatibility"
-    },
-    {
-      "Description": "Report viewer checks now wait for navigation and close failed viewers correctly. Reports explicitly identifying a different batch remain blocked, and each store keeps its own batch history.",
-      "Title": "Protected recovery of missing shifts"
-    }
+    { "Title": "Store-specific support diagnostics", "Description": "Z-report, sales-summary and pending-drop sync outcomes can now be reported securely to CENTRIQ, separately for each licensed store and PC. Credentials, invoice contents and cash amounts are excluded." },
+    { "Title": "Weekly background health checks", "Description": "Read-only checks help identify stale syncs, pending drops, backup delays, disk space and scheduler issues. These checks do not change accounting entries or automatically repair databases." }
   ]
 }
