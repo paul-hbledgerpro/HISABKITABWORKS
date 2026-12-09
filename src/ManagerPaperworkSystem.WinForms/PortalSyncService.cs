@@ -1851,6 +1851,7 @@ internal static partial class PortalSyncService
             }
         }
 
+        var portalOrigin = page.Url;
         await page.EvaluateExpressionAsync("ViewReport(true, true, false);");
         IPage? reportPage = null;
         var pageDeadline = DateTime.UtcNow.AddSeconds(35);
@@ -1875,13 +1876,6 @@ internal static partial class PortalSyncService
             throw new InvalidOperationException(
                 $"AdventPOS did not open the {reportName} report viewer.");
         }
-        if (!string.IsNullOrWhiteSpace(batchNumber) &&
-            !ReportPageMatchesBatch(reportPage.Url, batchNumber))
-        {
-            throw new InvalidOperationException(
-                $"AdventPOS opened a report viewer for a different batch instead of batch {batchNumber}.");
-        }
-
         try
         {
             try
@@ -1898,6 +1892,11 @@ internal static partial class PortalSyncService
             }
 
             await Task.Delay(1500, cancellationToken);
+            // Wait for navigation before inspecting routing metadata. Missing
+            // query fields are not a batch mismatch; the captured report still
+            // has to pass ReadZReportBatch/ParseRenderedZReport and store checks.
+            if (!string.IsNullOrWhiteSpace(batchNumber))
+                PortalReportViewerPolicy.Validate(reportPage.Url, portalOrigin, batchNumber);
             Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
             await reportPage.ScreenshotAsync(
                 screenshotPath,
@@ -2028,18 +2027,6 @@ internal static partial class PortalSyncService
                 }
             }
         }
-    }
-
-    private static bool ReportPageMatchesBatch(string reportUrl, string batchNumber)
-    {
-        if (!Uri.TryCreate(reportUrl, UriKind.Absolute, out var uri))
-            return false;
-
-        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
-        var batchId = query["BatchID"];
-        var batchName = query["BatchName"];
-        return string.Equals(batchId, batchNumber, StringComparison.OrdinalIgnoreCase) ||
-               string.Equals(batchName, batchNumber, StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task RequestActiveReportsPdfExportAsync(IPage reportPage)

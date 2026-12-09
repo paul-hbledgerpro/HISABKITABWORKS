@@ -1,0 +1,9 @@
+# HISAB KITAB 1.0.188
+
+Z-report sync and background backfill no longer reject a report viewer solely because its address omits BatchID/BatchName. Previously, missing query fields produced the same “different batch” error as a real mismatch, before the app read the report. The viewer check now waits for navigation, requires the same portal origin and report route, and uses an explicit displayed BatchName before an internal BatchID. Conflicting batch metadata still stops the import. Report popups are closed even when their metadata is rejected.
+
+The existing report-content checks remain mandatory: the PDF or rendered report must contain the requested batch and a valid date, the report store must match the configured store, and the import must pass existing store/database, duplicate and closed-month checks. No database repair, batch cursor reset or change to automatic-sync setup is included. Each client retains its own database and verified report history.
+
+Validation: Release build; 85 sync/policy tests and 86 SQL Server/SQLite tests. A local headless-browser fixture exercises the production capture method for query-free and opaque-query viewers, an internal ID with a matching displayed batch, and wrong-batch/wrong-store rejection, including popup cleanup. These fixtures do not sign into a live client portal, launch the desktop app, or access client records.
+
+This addresses a reproducible viewer compatibility defect associated with the supplied Galaxy Elgin error. It does not establish that every client's failure has the same cause. Client-side confirmation is still needed. Collect-ZSyncStatus.ps1 is a read-only helper for separately collecting each affected PC's redacted sync settings/status/logs, scheduled executable versions and backfill results. It neither opens nor modifies databases and does not change schedules or sync settings.
