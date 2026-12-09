@@ -475,6 +475,7 @@ internal static partial class PortalSyncService
                         results.Add(result);
                         PortalSyncSettingsStore.SaveRunStatus(settings, reportKind);
                         WriteLog(result);
+                        RecordHealth(settings, reportKind, result);
 
                         // Do not retry later Cash & Sales dates while the first
                         // pending date is still blocked. Its date cursor remains

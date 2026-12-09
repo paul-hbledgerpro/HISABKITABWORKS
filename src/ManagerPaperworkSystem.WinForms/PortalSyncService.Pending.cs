@@ -46,7 +46,10 @@ internal static partial class PortalSyncService
                 results.Add(new PortalSyncRunResult(settings.BusinessName, false, false, $"Batch {request.Batch}: {current.Message}"));
             }
         }
-        foreach (var result in results) WriteLog(result);
+        foreach (var result in results) {
+            WriteLog(result);
+            RecordHealth(settings, PortalSyncReportKind.ZReports, result, pending: true);
+        }
         try { await ShiftShortageDelivery.SendDueAsync(db, storeId, settings.StoreGuid, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         { WriteLog(new PortalSyncRunResult(settings.BusinessName, false, false, "Shortage email remains queued: " + AppBootstrap.RedactSensitiveText(ex.Message))); }

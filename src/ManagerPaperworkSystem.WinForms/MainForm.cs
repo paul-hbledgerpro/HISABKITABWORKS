@@ -335,6 +335,7 @@ internal sealed partial class MainForm : Form
 
     private async Task BeginDuePosPortalSyncAsync(bool refreshWindowsTasks = false)
     {
+        _ = Task.Run(() => PortalSyncService.RunClientHealthAsync());
         try
         {
             // Refresh task settings after an application update so existing

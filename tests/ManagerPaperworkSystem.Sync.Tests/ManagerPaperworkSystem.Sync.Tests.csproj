@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/ManagerPaperworkSystem.WinForms/ClientHealthJournal.cs" Link="ClientHealthJournal.cs" />
     <Compile Include="../../src/ManagerPaperworkSystem.WinForms/PortalReportViewerPolicy.cs" Link="PortalReportViewerPolicy.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
